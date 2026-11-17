@@ -40,12 +40,22 @@ pub const Colors = struct {
     accent: ?kosm.Color = null,
     /// The secondary role.
     secondary: ?kosm.Color = null,
+    /// The tertiary role.
+    tertiary: ?kosm.Color = null,
+    /// The info role.
+    info: ?kosm.Color = null,
     /// The success role.
     success: ?kosm.Color = null,
     /// The warning role.
     warning: ?kosm.Color = null,
     /// The error role.
     @"error": ?kosm.Color = null,
+    /// The diff color for added lines and files.
+    added: ?kosm.Color = null,
+    /// The diff color for changed lines and files.
+    changed: ?kosm.Color = null,
+    /// The diff color for removed lines and files.
+    removed: ?kosm.Color = null,
     /// The palette's black.
     black: ?kosm.Color = null,
     /// The palette's white.
@@ -89,8 +99,8 @@ pub const Entry = struct {
 /// The powerline symbol: a right-pointing triangle.
 const arrow = "\u{e0b0}";
 
-/// The base's prompt: the path on the accent, git on the secondary (the warning with changes,
-/// the success when ahead), and a failed command's exit code on the error, each in the
+/// The base's prompt: the path on the accent, git on the secondary (the changed diff color
+/// with changes, the success when ahead), and a failed command's exit code on the error, each in the
 /// background's color.
 pub const default_blocks: []const Block = &.{.{ .segments = &.{
     .{
@@ -108,7 +118,7 @@ pub const default_blocks: []const Block = &.{.{ .segments = &.{
         .foreground = .{ .palette = "background" },
         .background = .{ .palette = "secondary" },
         .background_templates = &.{
-            "{{ if or (.Working.Changed) (.Staging.Changed) }}p:warning{{ end }}",
+            "{{ if or (.Working.Changed) (.Staging.Changed) }}p:changed{{ end }}",
             "{{ if gt .Ahead 0 }}p:success{{ end }}",
         },
         .template = " {{ .HEAD }} ",
@@ -123,7 +133,7 @@ pub const default_blocks: []const Block = &.{.{ .segments = &.{
     },
 } }};
 
-/// Every `colors` name from the theme: the roles, then the palette's colors.
+/// Every `colors` name from the theme: the roles, the diff colors, then the palette's colors.
 pub fn from(theme: kosm.Theme) App {
     const roles = theme.roles;
     var colors: Colors = .{
@@ -131,11 +141,18 @@ pub fn from(theme: kosm.Theme) App {
         .background = roles.background,
         .accent = roles.accent,
         .secondary = roles.secondary,
+        .tertiary = roles.tertiary,
+        .info = roles.info,
         .success = roles.success,
         .warning = roles.warning,
         .@"error" = roles.@"error",
+        .added = theme.diff.added,
+        .changed = theme.diff.changed,
+        .removed = theme.diff.removed,
     };
-    inline for (@typeInfo(Colors).@"struct".field_names[7..]) |name| @field(colors, name) = @field(theme.palette, name);
+    inline for (@typeInfo(Colors).@"struct".field_names) |name| {
+        if (@hasField(kosm.Palette.Resolved, name)) @field(colors, name) = @field(theme.palette, name);
+    }
     return .{ .colors = colors };
 }
 
@@ -360,7 +377,7 @@ test "from fills the roles and the palette, and the default prompt names them" {
     const written = fixture.planned("~/.config/oh-my-posh/kosm.json");
     try testing.expect(std.mem.indexOf(u8, written, "\"foreground\": \"#a3c5cc\",\n    \"background\": \"#041c26\",\n    \"accent\": \"#") != null);
     try testing.expect(std.mem.indexOf(u8, written, "\"pink\": \"#") != null);
-    inline for (.{ "p:accent", "p:secondary", "p:warning", "p:success", "p:error", "p:background" }) |name| {
+    inline for (.{ "p:accent", "p:secondary", "p:changed", "p:success", "p:error", "p:background" }) |name| {
         try testing.expect(std.mem.indexOf(u8, written, name) != null);
     }
 }

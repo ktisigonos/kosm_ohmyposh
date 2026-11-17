@@ -22,10 +22,11 @@ shells follow on their next prompt, turn on its live reload once (it re-reads th
 prompt): `oh-my-posh enable reload`.
 
 `from(theme)` fills the palette: `foreground` and `background`, the roles `accent`,
-`secondary`, `success`, `warning` and `error`, then the palette's colors by name (`black`,
+`secondary`, `tertiary`, `info`, `success`, `warning` and `error`, the diff colors `added`,
+`changed` and `removed`, then the palette's colors by name (`black`,
 `white`, `gray`, `red`, `orange`, ..., `pink`). `custom` adds names of your own, such as
 derived prompt colors. Without `blocks`, the prompt is `default_blocks`: a powerline of the path
-on the accent, git on the secondary (the warning with changes, the success when ahead), and a
+on the accent, git on the secondary (`changed` with changes, the success when ahead), and a
 failed command's exit code on the error.
 
 ```zig

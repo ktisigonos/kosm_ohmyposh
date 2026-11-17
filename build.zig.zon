@@ -13,8 +13,8 @@
             .hash = "kosm_json-0.0.0-F6-IdUN_AACuHqsF6DZs7qidRylJvAMBBu2eZ-6b-f6m",
         },
         .kosm = .{
-            .url = "git+https://git.nnstdios.com/ktisigonos/kosm?ref=master#7346ed5bfef5f16f8d3cd39d1d437e746746a2a8",
-            .hash = "kosm-0.0.0-YCShsgmjCgDiHp77PKiytuVIJmGxJFJZwID74VSnDXpM",
+            .url = "git+https://git.nnstdios.com/ktisigonos/kosm?ref=master#f827407739e5ab618dee1ec48e597cbd831140b6",
+            .hash = "kosm-0.0.0-YCShso99DQAXLyHK_Vy-r5uDXZpLzJoKnSg9mj-yq_Az",
         },
     },
     .paths = .{
