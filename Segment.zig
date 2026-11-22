@@ -18,6 +18,9 @@ foreground_templates: []const []const u8 = &.{},
 background_templates: []const []const u8 = &.{},
 /// What the segment writes, a Go template (`" {{ .Path }} "`). null: the segment's own.
 template: ?[]const u8 = null,
+/// What the segment shows while it is still loading, with the app's `streaming` on. null:
+/// Oh My Posh's `...`.
+placeholder: ?[]const u8 = null,
 /// The symbol a `.diamond` segment starts with. null: none.
 leading_diamond: ?[]const u8 = null,
 /// The symbol a `.diamond` segment ends with. null: none.

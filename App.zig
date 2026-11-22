@@ -13,6 +13,10 @@ file: []const u8 = "~/.config/oh-my-posh/kosm.json",
 final_space: ?bool = null,
 /// The terminal window's title, a Go template. null: the shell's.
 console_title_template: ?[]const u8 = null,
+/// Milliseconds the prompt waits for slow segments such as git before drawing them as their
+/// `placeholder` and filling them in when done (fish, zsh, PowerShell, nu). null: every
+/// segment is waited for. `from`: 100.
+streaming: ?u32 = null,
 /// The theme's colors in the palette, each under its field name (`p:accent`). null: not written.
 colors: Colors = .{},
 /// Palette colors of the user's own names, written after `colors`, in order: `.{ .name =
@@ -133,7 +137,11 @@ pub const default_blocks: []const Block = &.{.{ .segments = &.{
     },
 } }};
 
-/// Every `colors` name from the theme: the roles, the diff colors, then the palette's colors.
+/// Milliseconds `from` sets for `streaming`, the value Oh My Posh recommends; lower ones flicker.
+const default_streaming = 100;
+
+/// Every `colors` name from the theme: the roles, the diff colors, then the palette's colors,
+/// and `streaming`.
 pub fn from(theme: kosm.Theme) App {
     const roles = theme.roles;
     var colors: Colors = .{
@@ -153,7 +161,7 @@ pub fn from(theme: kosm.Theme) App {
     inline for (@typeInfo(Colors).@"struct".field_names) |name| {
         if (@hasField(kosm.Palette.Resolved, name)) @field(colors, name) = @field(theme.palette, name);
     }
-    return .{ .colors = colors };
+    return .{ .colors = colors, .streaming = default_streaming };
 }
 
 /// Writes the whole config.
@@ -166,6 +174,7 @@ pub fn apply(self: App, output: *kosm.Output) !void {
     });
     if (self.final_space) |space| try entries.append(allocator, .{ .key = "final_space", .value = .{ .boolean = space } });
     if (self.console_title_template) |title| try entries.append(allocator, .{ .key = "console_title_template", .value = .{ .string = title } });
+    if (self.streaming) |timeout| try entries.append(allocator, .{ .key = "streaming", .value = .{ .integer = timeout } });
     const palette = try self.paletteEntries(output);
     if (palette.len != 0) try entries.append(allocator, .{ .key = "palette", .value = .{ .table = palette } });
     const blocks = try allocator.alloc(kosm.Value, self.blocks.len);
@@ -302,6 +311,7 @@ test "blocks and segments are written by Oh My Posh's names, colors as palette n
     defer fixture.deinit();
     const app: App = .{
         .final_space = true,
+        .streaming = 150,
         .colors = .{ .accent = kosm.hex("2e8799") },
         .custom = &.{.{ .name = "git-changed", .color = kosm.hex("268078") }},
         .blocks = &.{.{ .newline = true, .segments = &.{
@@ -313,6 +323,7 @@ test "blocks and segments are written by Oh My Posh's names, colors as palette n
                 .background = .{ .palette = "accent" },
                 .foreground_templates = &.{"{{ if .Root }}p:error{{ end }}"},
                 .template = " {{ .UserName }} ",
+                .placeholder = " ... ",
                 .trailing_diamond = ">",
                 .options = &.{.{ .path = "time_format", .value = .{ .string = "15:04:05" } }},
                 .extra = &.{.{ .path = "cache.duration", .value = .{ .string = "1h" } }},
@@ -326,6 +337,7 @@ test "blocks and segments are written by Oh My Posh's names, colors as palette n
         \\  "$schema": "https://raw.githubusercontent.com/JanDeDobbeleer/oh-my-posh/main/themes/schema.json",
         \\  "version": 4,
         \\  "final_space": true,
+        \\  "streaming": 150,
         \\  "palette": {
         \\    "accent": "#2e8799",
         \\    "git-changed": "#268078"
@@ -349,6 +361,7 @@ test "blocks and segments are written by Oh My Posh's names, colors as palette n
         \\            "{{ if .Root }}p:error{{ end }}"
         \\          ],
         \\          "template": " {{ .UserName }} ",
+        \\          "placeholder": " ... ",
         \\          "trailing_diamond": ">",
         \\          "options": {
         \\            "time_format": "15:04:05"
@@ -368,7 +381,7 @@ test "blocks and segments are written by Oh My Posh's names, colors as palette n
     , fixture.planned("~/.config/oh-my-posh/kosm.json"));
 }
 
-test "from fills the roles and the palette, and the default prompt names them" {
+test "from fills the roles and the palette, streams slow segments, and the default prompt names them" {
     var fixture: Fixture = undefined;
     try fixture.init();
     defer fixture.deinit();
@@ -377,6 +390,7 @@ test "from fills the roles and the palette, and the default prompt names them" {
     const written = fixture.planned("~/.config/oh-my-posh/kosm.json");
     try testing.expect(std.mem.indexOf(u8, written, "\"foreground\": \"#a3c5cc\",\n    \"background\": \"#041c26\",\n    \"accent\": \"#") != null);
     try testing.expect(std.mem.indexOf(u8, written, "\"pink\": \"#") != null);
+    try testing.expect(std.mem.indexOf(u8, written, "\n  \"streaming\": 100,\n") != null);
     inline for (.{ "p:accent", "p:secondary", "p:changed", "p:success", "p:error", "p:background" }) |name| {
         try testing.expect(std.mem.indexOf(u8, written, name) != null);
     }

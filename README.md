@@ -47,8 +47,9 @@ prompt.blocks = &.{.{ .segments = &.{
 | `file` | `~/.config/oh-my-posh/kosm.json` |
 | `final_space` | null: Oh My Posh's (no space) |
 | `console_title_template` | null: the shell's title |
+| `streaming` | `from`: 100 (ms); slow segments such as git draw their `placeholder` and fill in when done; null waits for all |
 | `colors` | `foreground`, `background`, the roles and the palette's names; null leaves a name out |
 | `custom` | none; `.{ .name, .color }` entries after `colors` |
 | `blocks` | `default_blocks`; each `type`, `alignment`, `newline`, `filler`, `overflow`, `leading_diamond`, `trailing_diamond`, `segments` |
-| segments | `type`, `style`, `foreground`, `background`, `foreground_templates`, `background_templates`, `template`, `leading_diamond`, `trailing_diamond`, `powerline_symbol`, `invert_powerline`, `options`, `extra` |
+| segments | `type`, `style`, `foreground`, `background`, `foreground_templates`, `background_templates`, `template`, `placeholder`, `leading_diamond`, `trailing_diamond`, `powerline_symbol`, `invert_powerline`, `options`, `extra` |
 | `extra` | none; settings the fields don't cover, by path (`transient_prompt.template`) |
