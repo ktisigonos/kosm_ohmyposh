@@ -164,6 +164,12 @@ pub fn from(theme: kosm.Theme) App {
     return .{ .colors = colors, .streaming = default_streaming };
 }
 
+/// What `kosm doctor` checks: Oh My Posh installed, as the `oh-my-posh` command.
+pub fn checkup(self: App) kosm.Checkup {
+    _ = self;
+    return .{ .program = .{ .command = "oh-my-posh" } };
+}
+
 /// Writes the whole config.
 pub fn apply(self: App, output: *kosm.Output) !void {
     const allocator = output.allocator;

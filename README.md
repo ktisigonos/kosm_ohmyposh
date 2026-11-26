@@ -40,6 +40,8 @@ prompt.blocks = &.{.{ .segments = &.{
 } }};
 ```
 
+`kosm doctor` checks that Oh My Posh is installed, as the `oh-my-posh` command.
+
 ## Fields
 
 | Field | Default |
